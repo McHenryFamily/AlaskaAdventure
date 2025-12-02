@@ -1,0 +1,854 @@
+"use client"
+
+import { useState, useEffect, useCallback } from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { Volume2, VolumeX } from "lucide-react"
+
+// ============================================
+// LOCATIONS DATA - Mapped to exact coordinates from map image
+// ============================================
+// Coordinates are percentages (0-100) matching the map's built-in destination squares
+// Format: top = y * 100, left = x * 100
+
+const LOCATIONS = [
+  {
+    id: 1,
+    name: "Anchorage", // Start position
+    top: 81,  // 0.81 * 100
+    left: 8,  // 0.08 * 100
+    photos: ["/locations/Anchorage/A1.jpg", "/locations/Anchorage/A2.jpg", "/locations/Anchorage/A3.jpg", "/locations/Anchorage/A4.jpg"],
+    description: "Our adventure begins in Anchorage!",
+  },
+  {
+    id: 2,
+    name: "Hatcher Pass", // Main Junction
+    top: 60,  // 0.60 * 100
+    left: 22, // 0.22 * 100
+    photos: ["/locations/Hatcher Pass/HP1.jpg", "/locations/Hatcher Pass/HP2.jpg", "/locations/Hatcher Pass/HP3.jpg", "/locations/Hatcher Pass/HP4.jpg", "/locations/Hatcher Pass/HP5.jpg", "/locations/Hatcher Pass/HP6.jpg"],
+    description: "Majestic mountain pass with stunning views!",
+  },
+  {
+    id: 3,
+    name: "Portage Valley", // Left Dead-end (Pipe)
+    top: 48,  // 0.48 * 100
+    left: 15, // 0.15 * 100
+    photos: ["/locations/Portage Valley/PV0.mp4", "/locations/Portage Valley/PV1.jpg", "/locations/Portage Valley/PV2.jpg", "/locations/Portage Valley/PV3.jpg", "/locations/Portage Valley/PV4.jpg", "/locations/Portage Valley/PV5.jpg"],
+    description: "Breathtaking glacial valley!",
+  },
+  {
+    id: 4,
+    name: "Wrangell St. Elias NP", // Top Left (Van)
+    top: 23,  // 0.23 * 100
+    left: 15, // 0.15 * 100
+    photos: ["/locations/Wrangell St. Elias NP/WSE1.jpg", "/locations/Wrangell St. Elias NP/WSE2.jpg", "/locations/Wrangell St. Elias NP/WSE3.jpg", "/locations/Wrangell St. Elias NP/WSE4.jpg"],
+    description: "America's largest national park!",
+  },
+  {
+    id: 5,
+    name: "Seward", // Top Middle (Mushroom)
+    top: 23,  // 0.23 * 100
+    left: 32, // 0.32 * 100
+    photos: ["/locations/Seward/S1.jpeg", "/locations/Seward/S2.jpeg", "/locations/Seward/S3.jpeg", "/locations/Seward/S4.jpeg"],
+    description: "Gateway to Kenai Fjords!",
+  },
+  {
+    id: 6,
+    name: "Homer", // End Point (Boat)
+    top: 66,  // 0.66 * 100
+    left: 56, // 0.56 * 100
+    photos: ["/locations/Homer/H1.jpg", "/locations/Homer/H2.jpg", "/locations/Homer/H3.jpg", "/locations/Homer/H4.jpg", "/locations/Homer/H5.jpg"],
+    description: "The Halibut Fishing Capital!",
+  },
+  {
+    id: 7,
+    name: "Valdez", // Center (Strawberry)
+    top: 42,  // 0.42 * 100
+    left: 50, // 0.50 * 100
+    photos: ["/locations/Valdez/V0.mp4", "/locations/Valdez/V1.jpg", "/locations/Valdez/V2.jpg", "/locations/Valdez/V3.jpg", "/locations/Valdez/V5.jpg"],
+    description: "Surrounded by glaciers and mountains!",
+  },
+  {
+    id: 8,
+    name: "Kenai Fjords NP", // Right Side
+    top: 42,  // 0.42 * 100
+    left: 66, // 0.66 * 100
+    photos: ["/locations/Kenai Fjords NP/KF1.jpg", "/locations/Kenai Fjords NP/KF2.jpg", "/locations/Kenai Fjords NP/KF3.jpg", "/locations/Kenai Fjords NP/KF4.jpg"],
+    description: "Stunning coastal wilderness!",
+  },
+  {
+    id: 9,
+    name: "Whittier", // Connector (Step Down)
+    top: 31,  // 0.31 * 100
+    left: 40, // 0.40 * 100
+    photos: ["/locations/Whittier/W0.mp4", "/locations/Whittier/W1.jpg", "/locations/Whittier/W2.jpg", "/locations/Whittier/W3.jpg", "/locations/Whittier/W4.jpg"],
+    description: "Gateway to Prince William Sound!",
+  },
+]
+
+// ============================================
+// CHARACTER DATA
+// ============================================
+const CHARACTERS = [
+  { id: 1, name: "Alex", image: "/characters/character1.PNG" },
+  { id: 2, name: "Sam", image: "/characters/character2.PNG" },
+  { id: 3, name: "Jordan", image: "/characters/character3.PNG" },
+  { id: 4, name: "Taylor", image: "/characters/character4.PNG" },
+  { id: 5, name: "Casey", image: "/characters/character5.PNG" },
+]
+
+// ============================================
+// GAME SCREENS ENUM
+// ============================================
+type GameScreen = "title" | "character-select" | "map"
+
+// ============================================
+// TITLE SCREEN COMPONENT
+// ============================================
+function TitleScreen({
+  onStart,
+  isMuted,
+  toggleMute,
+}: {
+  onStart: () => void
+  isMuted: boolean
+  toggleMute: () => void
+}) {
+  const [showPress, setShowPress] = useState(true)
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setShowPress((prev) => !prev)
+    }, 500)
+    return () => clearInterval(interval)
+  }, [])
+
+  return (
+    <div className="relative w-full h-screen overflow-hidden bg-black flex items-center justify-center">
+      {/* Background - stretch width to fill screen, keep height at 100vh */}
+      <img
+        src="/title/title background.png"
+        alt="Snowy Alaska landscape"
+        className="absolute inset-0 w-full h-full"
+        style={{ objectFit: 'fill' }}
+      />
+
+      {/* Main Content Container */}
+      <div className="relative z-10 w-full h-full flex flex-col items-center justify-end px-4 pb-24 md:pb-32">
+        {/* Press Start Button */}
+        <motion.button
+          onClick={onStart}
+          className="text-base md:text-xl lg:text-2xl text-white px-10 py-5 md:px-12 md:py-6 border-4 md:border-6 border-white bg-black/80 hover:bg-red-600 transition-colors cursor-pointer select-none font-bold"
+          style={{ opacity: showPress ? 1 : 0.3 }}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+        >
+          PRESS START
+        </motion.button>
+      </div>
+
+      {/* Animated Van - behind button */}
+      <motion.div
+        className="absolute bottom-32 md:bottom-40 z-0"
+        style={{ left: 0 }}
+        initial={{ x: "-300px" }}
+        animate={{ x: "calc(100vw + 300px)" }}
+        transition={{
+          duration: 10,
+          repeat: Number.POSITIVE_INFINITY,
+          ease: "linear",
+        }}
+      >
+        <motion.img
+          src="/title/van.PNG"
+          alt="Sprinter Van"
+          className="h-24 md:h-36 lg:h-44 w-auto object-contain"
+          animate={{ y: [0, -3, 0] }}
+          transition={{
+            duration: 0.4,
+            repeat: Number.POSITIVE_INFINITY,
+            ease: "easeInOut",
+          }}
+        />
+      </motion.div>
+
+      {/* Mute Toggle */}
+      <button
+        onClick={toggleMute}
+        className="absolute top-4 right-4 z-20 p-3 bg-black/70 border-2 border-white text-white hover:bg-red-600 transition-colors cursor-pointer"
+      >
+        {isMuted ? <VolumeX size={24} /> : <Volume2 size={24} />}
+      </button>
+    </div>
+  )
+}
+
+// ============================================
+// CHARACTER SELECT COMPONENT
+// ============================================
+function CharacterSelect({ onSelect }: { onSelect: (character: (typeof CHARACTERS)[0]) => void }) {
+  const [selectedId, setSelectedId] = useState<number>(1) // Default to first character
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        setSelectedId((prev) => (prev > 1 ? prev - 1 : CHARACTERS.length))
+      } else if (e.key === "ArrowRight") {
+        setSelectedId((prev) => (prev < CHARACTERS.length ? prev + 1 : 1))
+      } else if (e.key === "Enter") {
+        const character = CHARACTERS.find((c) => c.id === selectedId)
+        if (character) onSelect(character)
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyPress)
+    return () => window.removeEventListener("keydown", handleKeyPress)
+  }, [selectedId, onSelect])
+
+  return (
+    <div className="relative w-full h-screen overflow-hidden bg-black">
+      {/* Background - stretched to fill screen width and height */}
+      <div className="absolute inset-0 w-full h-full">
+        <img
+          src="/characters/characters background.PNG"
+          alt="Theatre Stage"
+          className="w-full h-full"
+          style={{ objectFit: 'fill', width: '100%', height: '100%' }}
+        />
+      </div>
+
+      {/* Character Grid Overlay */}
+      <div className="relative z-10 flex flex-col items-center justify-end px-4 w-full h-full pb-24 md:pb-32">
+        {/* Title */}
+        <motion.h2
+          initial={{ y: -50, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          className="text-xl md:text-3xl text-white mb-12 md:mb-16 drop-shadow-[3px_3px_0px_#000] font-bold"
+        >
+          SELECT YOUR PLAYER
+        </motion.h2>
+
+        {/* Characters Grid */}
+        <div className="grid grid-cols-5 gap-6 md:gap-12 mb-12 md:mb-16">
+          {CHARACTERS.map((character, index) => (
+            <motion.button
+              key={character.id}
+              initial={{ scale: 0, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: index * 0.1 }}
+              onMouseEnter={() => setSelectedId(character.id)}
+              onClick={() => onSelect(character)}
+              className="relative bg-transparent flex flex-col items-center cursor-pointer"
+            >
+              {/* Arrow indicator above - shows on selected character */}
+              {selectedId === character.id && (
+                <div className="absolute -top-6 md:-top-8 left-1/2 -translate-x-1/2">
+                  <span className="text-yellow-400 text-lg md:text-xl">▼</span>
+                </div>
+              )}
+              
+              <img
+                src={character.image}
+                alt={character.name}
+                className="w-20 h-32 md:w-28 md:h-44 object-contain"
+              />
+              <p className="text-[8px] md:text-[10px] text-white mt-3 text-center font-bold drop-shadow-[2px_2px_0px_#000]">{character.name}</p>
+            </motion.button>
+          ))}
+        </div>
+
+        {/* Instructions */}
+        <motion.p
+          animate={{ opacity: [0.5, 1, 0.5] }}
+          transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY }}
+          className="text-[10px] md:text-sm text-white font-bold drop-shadow-[2px_2px_0px_#000]"
+        >
+          USE ← → KEYS OR CLICK • PRESS ENTER TO SELECT
+        </motion.p>
+      </div>
+    </div>
+  )
+}
+
+// ============================================
+// MEDIA MODAL COMPONENT
+// ============================================
+function MediaModal({
+  location,
+  onClose,
+  mapAudio,
+  isMuted,
+}: {
+  location: (typeof LOCATIONS)[0]
+  onClose: () => void
+  mapAudio: HTMLAudioElement | null
+  isMuted: boolean
+}) {
+  const [currentPhoto, setCurrentPhoto] = useState(0)
+  const [locationAudio] = useState(() => {
+    const audio = new Audio("/audio/locations song.ogg")
+    audio.loop = true
+    audio.volume = 0.5
+    return audio
+  })
+
+  // Pause map music and play location music when modal opens
+  useEffect(() => {
+    if (mapAudio) {
+      mapAudio.pause()
+    }
+    
+    // Only play if not muted
+    if (!isMuted) {
+      locationAudio.play().catch(() => console.log("Location audio blocked"))
+    }
+    
+    return () => {
+      locationAudio.pause()
+      locationAudio.currentTime = 0
+      
+      // Resume map music when modal closes (only if not muted)
+      if (mapAudio && !isMuted) {
+        mapAudio.play().catch(() => {})
+      }
+    }
+  }, [mapAudio, locationAudio, isMuted])
+
+  // Handle mute changes while modal is open
+  useEffect(() => {
+    if (isMuted) {
+      locationAudio.pause()
+    } else {
+      locationAudio.play().catch(() => {})
+    }
+  }, [isMuted, locationAudio])
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        setCurrentPhoto((prev) => (prev === 0 ? location.photos.length - 1 : prev - 1))
+      } else if (e.key === "ArrowRight") {
+        setCurrentPhoto((prev) => (prev === location.photos.length - 1 ? 0 : prev + 1))
+      } else if (e.key === "Escape") {
+        onClose()
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyPress)
+    return () => window.removeEventListener("keydown", handleKeyPress)
+  }, [location.photos.length, onClose])
+
+  const goToPrevious = () => {
+    setCurrentPhoto((prev) => (prev === 0 ? location.photos.length - 1 : prev - 1))
+  }
+
+  const goToNext = () => {
+    setCurrentPhoto((prev) => (prev === location.photos.length - 1 ? 0 : prev + 1))
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.8, opacity: 0 }}
+        transition={{ type: "spring", duration: 0.5 }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-3xl bg-gradient-to-b from-gray-900 to-black border-8 border-white p-4 md:p-6 mx-auto"
+        style={{
+          boxShadow: "0 0 0 4px #444, 0 0 0 8px #222, 0 20px 40px rgba(0,0,0,0.8)",
+        }}
+      >
+        {/* Top Bar with Location Info */}
+        <div className="flex items-center justify-between mb-3 pb-3 border-b-4 border-white/20">
+          <div className="flex-1">
+            <h3 className="text-lg md:text-2xl text-yellow-400 font-bold drop-shadow-[3px_3px_0px_#000] mb-1">
+              {location.name}
+            </h3>
+            <p className="text-[9px] md:text-xs text-white/80 font-bold">
+              {location.description}
+            </p>
+          </div>
+          
+          {/* Photo Counter */}
+          <div className="bg-black/80 border-4 border-white px-3 py-1 ml-3">
+            <p className="text-xs md:text-sm text-yellow-400 font-bold whitespace-nowrap">
+              {currentPhoto + 1}/{location.photos.length}
+            </p>
+          </div>
+        </div>
+
+        {/* Photo/Video Viewer */}
+        <div className="relative aspect-video bg-black border-4 border-white/30 mb-4 overflow-hidden">
+          {/* Scanline overlay for retro effect */}
+          <div className="absolute inset-0 pointer-events-none z-10 opacity-10"
+            style={{
+              backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.1) 2px, rgba(255,255,255,0.1) 4px)'
+            }}
+          />
+          
+          <AnimatePresence mode="wait">
+            {(location.photos[currentPhoto].toLowerCase().endsWith('.mov') || 
+              location.photos[currentPhoto].toLowerCase().endsWith('.mp4')) ? (
+              <motion.div
+                key={currentPhoto}
+                className="w-full h-full"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.2 }}
+              >
+                <video
+                  src={location.photos[currentPhoto]}
+                  className="w-full h-full object-contain bg-black"
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  muted
+                  onError={(e) => console.error('Video error:', e)}
+                >
+                  Your browser does not support the video tag.
+                </video>
+              </motion.div>
+            ) : (
+              <motion.img
+                key={currentPhoto}
+                src={location.photos[currentPhoto]}
+                alt={`${location.name} photo ${currentPhoto + 1}`}
+                className="w-full h-full object-contain bg-black"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.2 }}
+              />
+            )}
+          </AnimatePresence>
+
+          {/* Navigation Arrows */}
+          <button
+            onClick={goToPrevious}
+            className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 text-3xl md:text-4xl text-white hover:text-yellow-400 transition-all z-20 bg-black/80 border-3 border-white px-3 py-1 hover:scale-110 active:scale-95"
+          >
+            ◀
+          </button>
+          <button
+            onClick={goToNext}
+            className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 text-3xl md:text-4xl text-white hover:text-yellow-400 transition-all z-20 bg-black/80 border-3 border-white px-3 py-1 hover:scale-110 active:scale-95"
+          >
+            ▶
+          </button>
+        </div>
+
+        {/* Bottom Controls */}
+        <div className="flex gap-3">
+          {/* Exit Button */}
+          <motion.button
+            onClick={onClose}
+            className="flex-1 text-xs md:text-sm text-white py-2 md:py-3 border-4 border-red-500 bg-red-600 hover:bg-red-500 transition-colors font-bold"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            ✕ CLOSE (ESC)
+          </motion.button>
+        </div>
+
+        {/* Decorative Corners */}
+        <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-yellow-400" />
+        <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-yellow-400" />
+        <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-yellow-400" />
+        <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-yellow-400" />
+      </motion.div>
+    </motion.div>
+  )
+}
+
+// ============================================
+// MAP SCREEN COMPONENT
+// ============================================
+function MapScreen({
+  character,
+  isMuted,
+  toggleMute,
+  mapAudio,
+}: {
+  character: (typeof CHARACTERS)[0]
+  isMuted: boolean
+  toggleMute: () => void
+  mapAudio: HTMLAudioElement | null
+}) {
+  const [playerPosition, setPlayerPosition] = useState({ top: 81, left: 8 }) // Start at Anchorage
+  const [isMoving, setIsMoving] = useState(false)
+  const [selectedLocation, setSelectedLocation] = useState<(typeof LOCATIONS)[0] | null>(null)
+  const [visitedLocations, setVisitedLocations] = useState<number[]>([1])
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleLocationClick = useCallback(
+    (location: (typeof LOCATIONS)[0]) => {
+      if (isMoving) return
+
+      setIsMoving(true)
+      setPlayerPosition({ top: location.top, left: location.left })
+
+      // Wait for movement animation to complete (1.2s + buffer)
+      setTimeout(() => {
+        setIsMoving(false)
+        setVisitedLocations((prev) => (prev.includes(location.id) ? prev : [...prev, location.id]))
+        setIsLoading(true)
+        
+        // Show loading briefly then open modal
+        setTimeout(() => {
+          setIsLoading(false)
+          setSelectedLocation(location)
+        }, 500)
+      }, 1400)
+    },
+    [isMoving],
+  )
+
+  return (
+    <div className="relative w-full h-screen bg-black overflow-hidden">
+      {/* Map Background - stretched to fill screen */}
+      <div className="absolute inset-0 w-full h-full">
+        <img 
+          src="/map/map.png" 
+          alt="Alaska Map" 
+          className="w-full h-full"
+          style={{ objectFit: 'fill' }}
+        />
+      </div>
+
+      {/* Game Container */}
+      <div className="relative w-full h-full"
+      >
+
+        {/* Ambient Animals */}
+        {/* Whale */}
+        <motion.img
+          src="/map/whale.PNG"
+          alt="Whale"
+          className="absolute w-16 md:w-24 lg:w-32 h-auto z-10 object-contain"
+          style={{ top: "50%", left: "45%" }}
+          animate={{
+            y: [0, -10, 0],
+            rotate: [0, 5, 0, -5, 0],
+          }}
+          transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+        />
+
+        {/* Moose */}
+        <motion.img
+          src="/map/moose.PNG"
+          alt="Moose"
+          className="absolute w-12 md:w-20 lg:w-24 h-auto z-10 object-contain"
+          style={{ top: "18%", left: "70%" }}
+          animate={{
+            x: [0, 10, 0, -10, 0],
+          }}
+          transition={{ duration: 4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+        />
+
+        {/* Location Pins */}
+        {LOCATIONS.map((location) => (
+          <motion.button
+            key={location.id}
+            onClick={() => handleLocationClick(location)}
+            className={`absolute z-20 transform -translate-x-1/2 -translate-y-1/2 group ${
+              isMoving ? "pointer-events-none" : "cursor-pointer"
+            }`}
+            style={{ top: `${location.top}%`, left: `${location.left}%` }}
+            whileHover={{ scale: 1.3 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            {/* Pin Icon */}
+            <motion.div
+              className={`relative w-6 h-6 md:w-8 md:h-8 rounded-full border-4 border-white ${
+                visitedLocations.includes(location.id) ? "bg-green-500" : "bg-red-500"
+              } shadow-lg`}
+              animate={{
+                boxShadow: visitedLocations.includes(location.id) 
+                  ? ["0 0 0 0 rgba(34,197,94,0.7)", "0 0 0 12px rgba(34,197,94,0)"]
+                  : ["0 0 0 0 rgba(239,68,68,0.7)", "0 0 0 12px rgba(239,68,68,0)"],
+              }}
+              transition={{ duration: 1.5, repeat: Number.POSITIVE_INFINITY }}
+            >
+              {/* Checkmark for visited */}
+              {visitedLocations.includes(location.id) && (
+                <span className="absolute inset-0 flex items-center justify-center text-white text-xs font-bold">
+                  ✓
+                </span>
+              )}
+              {/* NEW badge for unvisited */}
+              {!visitedLocations.includes(location.id) && (
+                <motion.div
+                  className="absolute -top-2 -right-2 bg-yellow-400 border-2 border-black px-1 text-[6px] font-bold"
+                  animate={{ rotate: [0, -5, 5, -5, 0] }}
+                  transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+                >
+                  NEW
+                </motion.div>
+              )}
+            </motion.div>
+            
+            {/* Location Label */}
+            <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap">
+              <div className="bg-black/90 border-2 border-white px-2 py-1 group-hover:bg-yellow-400 group-hover:text-black transition-colors">
+                <span className="text-[8px] md:text-[10px] font-bold drop-shadow-[1px_1px_0px_rgba(0,0,0,0.5)]">
+                  {location.name}
+                </span>
+              </div>
+            </div>
+          </motion.button>
+        ))}
+
+        {/* Player Character */}
+        <motion.div
+          className="absolute z-30 transform -translate-x-1/2 -translate-y-full"
+          animate={{
+            top: `${playerPosition.top}%`,
+            left: `${playerPosition.left}%`,
+          }}
+          transition={{ 
+            duration: 1.2, // Slower, more dramatic
+            ease: [0.25, 0.1, 0.25, 1]
+          }}
+        >
+          <motion.img
+            src={`/map/curser character${character.id}.PNG`}
+            alt={character.name}
+            className="w-12 h-16 md:w-16 md:h-24 lg:w-20 lg:h-28 object-contain"
+            style={{ imageRendering: 'pixelated' }}
+            animate={
+              isMoving 
+                ? { 
+                    // Dramatic jump arc - slower and higher
+                    y: [0, -50, -80, -50, 0],
+                    rotate: [0, -8, 0, 8, 0]
+                  }
+                : { 
+                    // Idle bounce
+                    y: [0, -4, 0],
+                  }
+            }
+            transition={{ 
+              duration: isMoving ? 1.2 : 1,
+              repeat: isMoving ? 0 : Number.POSITIVE_INFINITY,
+              ease: isMoving ? [0.33, 0, 0.67, 1] : "easeInOut"
+            }}
+          />
+        </motion.div>
+
+        {/* UI Overlay - Top Bar */}
+        <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-40 gap-4">
+          {/* Player Info */}
+          <div className="bg-black/90 border-4 border-white px-4 py-3 shadow-lg">
+            <p className="text-[9px] md:text-[11px] text-yellow-400 font-bold mb-1">
+              ▶ PLAYER: {character.name}
+            </p>
+            <p className="text-[9px] md:text-[11px] text-white font-bold">
+              📍 STOPS: {visitedLocations.length}/{LOCATIONS.length}
+            </p>
+            {/* Progress Bar */}
+            <div className="mt-2 w-full bg-gray-700 border-2 border-white/50 h-2">
+              <div 
+                className="h-full bg-gradient-to-r from-green-500 to-yellow-400 transition-all duration-500"
+                style={{ width: `${(visitedLocations.length / LOCATIONS.length) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          {/* Mute Button */}
+          <button
+            onClick={toggleMute}
+            className="bg-black/90 border-4 border-white p-3 text-white hover:bg-red-600 transition-colors shadow-lg"
+          >
+            {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+          </button>
+        </div>
+
+        {/* Instructions */}
+        <motion.div 
+          className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/90 border-4 border-white px-6 py-3 z-40 shadow-lg"
+          animate={{ opacity: [0.7, 1, 0.7] }}
+          transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+        >
+          <p className="text-[9px] md:text-[11px] text-white text-center font-bold">
+            🎯 CLICK A LOCATION TO TRAVEL • USE ← → KEYS
+          </p>
+        </motion.div>
+
+        {/* Loading Indicator */}
+        {isLoading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="absolute inset-0 flex items-center justify-center bg-black/80 z-50"
+          >
+            <div className="bg-black border-8 border-white px-8 py-6 text-center">
+              <motion.p
+                className="text-2xl md:text-3xl text-yellow-400 font-bold mb-4"
+                animate={{ opacity: [0.5, 1, 0.5] }}
+                transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY }}
+              >
+                LOADING...
+              </motion.p>
+              <div className="flex gap-2 justify-center">
+                {[0, 1, 2].map((i) => (
+                  <motion.div
+                    key={i}
+                    className="w-4 h-4 bg-yellow-400 border-2 border-white"
+                    animate={{ y: [0, -10, 0] }}
+                    transition={{ 
+                      duration: 0.6, 
+                      repeat: Number.POSITIVE_INFINITY,
+                      delay: i * 0.2 
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </div>
+
+      {/* Media Modal */}
+      <AnimatePresence>
+        {selectedLocation && (
+          <MediaModal 
+            location={selectedLocation} 
+            onClose={() => setSelectedLocation(null)} 
+            mapAudio={mapAudio}
+            isMuted={isMuted}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+// ============================================
+// MAIN APP COMPONENT
+// ============================================
+export default function HolidayCardApp() {
+  const [currentScreen, setCurrentScreen] = useState<GameScreen>("title")
+  const [selectedCharacter, setSelectedCharacter] = useState<(typeof CHARACTERS)[0] | null>(null)
+  const [isMuted, setIsMuted] = useState(false)
+  const [isTransitioning, setIsTransitioning] = useState(false)
+  const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null)
+
+  // Audio management - simple and working
+  useEffect(() => {
+    // Stop previous audio
+    if (audioElement) {
+      audioElement.pause()
+      audioElement.src = ""
+    }
+    
+    // Get the right song for current screen
+    let songPath = ""
+    if (currentScreen === "title") {
+      songPath = "/audio/title song.ogg"
+    } else if (currentScreen === "character-select") {
+      songPath = "/audio/characters song.ogg"
+    } else if (currentScreen === "map") {
+      songPath = "/audio/map song.ogg"
+    }
+    
+    // Create and play new audio
+    const audio = new Audio(songPath)
+    audio.loop = true
+    audio.volume = 0.5
+    
+    if (!isMuted) {
+      audio.play().catch(() => console.log("Click to enable audio"))
+    }
+    
+    setAudioElement(audio)
+    
+    return () => {
+      audio.pause()
+      audio.src = ""
+    }
+  }, [currentScreen])
+
+  // Handle mute toggle - simple
+  useEffect(() => {
+    if (!audioElement) return
+    
+    if (isMuted) {
+      audioElement.pause()
+    } else {
+      audioElement.play().catch(() => {})
+    }
+  }, [isMuted])
+
+  const toggleMute = () => setIsMuted(!isMuted)
+
+  const handleStart = () => {
+    setIsTransitioning(true)
+    setTimeout(() => {
+      setCurrentScreen("character-select")
+      setIsTransitioning(false)
+    }, 300)
+  }
+
+  const handleCharacterSelect = (character: (typeof CHARACTERS)[0]) => {
+    setSelectedCharacter(character)
+    setIsTransitioning(true)
+
+    // Flash white transition
+    setTimeout(() => {
+      setCurrentScreen("map")
+      setIsTransitioning(false)
+    }, 500)
+  }
+
+  return (
+    <div className="relative w-full min-h-screen bg-black overflow-hidden">
+      {/* Screen Transition Flash */}
+      <AnimatePresence>
+        {isTransitioning && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-white"
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Screen Content */}
+      <AnimatePresence mode="wait">
+        {currentScreen === "title" && (
+          <motion.div key="title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <TitleScreen onStart={handleStart} isMuted={isMuted} toggleMute={toggleMute} />
+          </motion.div>
+        )}
+
+        {currentScreen === "character-select" && (
+          <motion.div key="character-select" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <CharacterSelect onSelect={handleCharacterSelect} />
+          </motion.div>
+        )}
+
+        {currentScreen === "map" && selectedCharacter && (
+          <motion.div key="map" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <MapScreen 
+              character={selectedCharacter} 
+              isMuted={isMuted} 
+              toggleMute={toggleMute}
+              mapAudio={audioElement}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
