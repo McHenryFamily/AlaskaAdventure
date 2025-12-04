@@ -13,87 +13,93 @@ import { Volume2, VolumeX } from "lucide-react"
 const LOCATIONS = [
   {
     id: 1,
-    name: "Anchorage", // Start position
-    top: 81,  // 0.81 * 100
-    left: 8,  // 0.08 * 100
+    name: "Anchorage",
+    top: 23,  // First orange square below the van
+    left: 15,
     photos: ["/locations/Anchorage/A1.jpg", "/locations/Anchorage/A2.jpg", "/locations/Anchorage/A3.jpg", "/locations/Anchorage/A4.jpg"],
-    description: "Our adventure begins in Anchorage!",
+    description: "Gateway city and home of our friend Dan Sipin.",
   },
   {
     id: 2,
-    name: "Hatcher Pass", // Main Junction
-    top: 60,  // 0.60 * 100
-    left: 22, // 0.22 * 100
+    name: "Hatcher Pass",
+    top: 23,  // Top-right corner node
+    left: 38,
     photos: ["/locations/Hatcher Pass/HP1.jpg", "/locations/Hatcher Pass/HP2.jpg", "/locations/Hatcher Pass/HP3.jpg", "/locations/Hatcher Pass/HP4.jpg", "/locations/Hatcher Pass/HP5.jpg", "/locations/Hatcher Pass/HP6.jpg"],
-    description: "Majestic mountain pass with stunning views!",
+    description: "Mountain roads, mining town, and alpine beauty.",
   },
   {
     id: 3,
-    name: "Portage Valley", // Left Dead-end (Pipe)
-    top: 48,  // 0.48 * 100
-    left: 15, // 0.15 * 100
+    name: "Portage Valley",
+    top: 39,  // Node directly below A
+    left: 15,
     photos: ["/locations/Portage Valley/PV0.mp4", "/locations/Portage Valley/PV1.jpg", "/locations/Portage Valley/PV2.jpg", "/locations/Portage Valley/PV3.jpg", "/locations/Portage Valley/PV4.jpg", "/locations/Portage Valley/PV5.jpg"],
-    description: "Breathtaking glacial valley!",
+    description: "Glacier views, turquoise water, salmonberry foraging.",
   },
   {
     id: 4,
-    name: "Wrangell St. Elias NP", // Top Left (Van)
-    top: 23,  // 0.23 * 100
-    left: 15, // 0.15 * 100
-    photos: ["/locations/Wrangell St. Elias NP/WSE1.jpg", "/locations/Wrangell St. Elias NP/WSE2.jpg", "/locations/Wrangell St. Elias NP/WSE3.jpg", "/locations/Wrangell St. Elias NP/WSE4.jpg"],
-    description: "America's largest national park!",
+    name: "Whittier",
+    top: 39,  // Node to the right of PV
+    left: 24,
+    photos: ["/locations/Whittier/W0.mp4", "/locations/Whittier/W1.jpg", "/locations/Whittier/W2.jpg", "/locations/Whittier/W3.jpg", "/locations/Whittier/W4.jpg"],
+    description: "Tunnel town with dramatic fjords and harbor.",
   },
   {
     id: 5,
-    name: "Seward", // Top Middle (Mushroom)
-    top: 23,  // 0.23 * 100
-    left: 32, // 0.32 * 100
-    photos: ["/locations/Seward/S1.jpeg", "/locations/Seward/S2.jpeg", "/locations/Seward/S3.jpeg", "/locations/Seward/S4.jpeg"],
-    description: "Gateway to Kenai Fjords!",
+    name: "Kenai Fjords NP",
+    top: 58,  // Central junction node
+    left: 24,
+    photos: ["/locations/Kenai Fjords NP/KF1.jpg", "/locations/Kenai Fjords NP/KF2.jpg", "/locations/Kenai Fjords NP/KF3.jpg", "/locations/Kenai Fjords NP/KF4.jpg"],
+    description: "Glaciers, wildlife, beautiful scenery.",
   },
   {
     id: 6,
-    name: "Homer", // End Point (Boat)
-    top: 66,  // 0.66 * 100
-    left: 56, // 0.56 * 100
-    photos: ["/locations/Homer/H1.jpg", "/locations/Homer/H2.jpg", "/locations/Homer/H3.jpg", "/locations/Homer/H4.jpg", "/locations/Homer/H5.jpg"],
-    description: "The Halibut Fishing Capital!",
+    name: "Seward",
+    top: 68,  // Small diagonal node bottom-right of KF NP
+    left: 30,
+    photos: ["/locations/Seward/S1.jpeg", "/locations/Seward/S2.jpeg", "/locations/Seward/S3.jpeg", "/locations/Seward/S4.jpeg"],
+    description: "Bustling port town with fjords and art.",
   },
   {
     id: 7,
-    name: "Valdez", // Center (Strawberry)
-    top: 42,  // 0.42 * 100
-    left: 50, // 0.50 * 100
-    photos: ["/locations/Valdez/V0.mp4", "/locations/Valdez/V1.jpg", "/locations/Valdez/V2.jpg", "/locations/Valdez/V3.jpg", "/locations/Valdez/V5.jpg"],
-    description: "Surrounded by glaciers and mountains!",
+    name: "Homer",
+    top: 80,  // Far bottom-left diagonal end
+    left: 7,
+    photos: ["/locations/Homer/H1.jpg", "/locations/Homer/H2.jpg", "/locations/Homer/H3.jpg", "/locations/Homer/H4.jpg", "/locations/Homer/H5.jpg"],
+    description: "Explored the Spit at the world's edge.",
   },
   {
     id: 8,
-    name: "Kenai Fjords NP", // Right Side
-    top: 42,  // 0.42 * 100
-    left: 66, // 0.66 * 100
-    photos: ["/locations/Kenai Fjords NP/KF1.jpg", "/locations/Kenai Fjords NP/KF2.jpg", "/locations/Kenai Fjords NP/KF3.jpg", "/locations/Kenai Fjords NP/KF4.jpg"],
-    description: "Stunning coastal wilderness!",
+    name: "Wrangell–St. Elias NP",
+    top: 45,  // Node in middle-right section
+    left: 66,
+    photos: ["/locations/Wrangell St. Elias NP/WSE1.jpg", "/locations/Wrangell St. Elias NP/WSE2.jpg", "/locations/Wrangell St. Elias NP/WSE3.jpg", "/locations/Wrangell St. Elias NP/WSE4.jpg"],
+    description: "Largest national park in America.",
   },
   {
     id: 9,
-    name: "Whittier", // Connector (Step Down)
-    top: 31,  // 0.31 * 100
-    left: 40, // 0.40 * 100
-    photos: ["/locations/Whittier/W0.mp4", "/locations/Whittier/W1.jpg", "/locations/Whittier/W2.jpg", "/locations/Whittier/W3.jpg", "/locations/Whittier/W4.jpg"],
-    description: "Gateway to Prince William Sound!",
+    name: "Valdez",
+    top: 66,  // Final node in bottom-right green area
+    left: 57,
+    photos: ["/locations/Valdez/V0.mp4", "/locations/Valdez/V1.jpg", "/locations/Valdez/V2.jpg", "/locations/Valdez/V3.jpg", "/locations/Valdez/V5.jpg"],
+    description: "250 million pink salmon return annually to the hatchery.",
   },
+]
+
+// Green Pipe Warp Zones
+const WARP_PIPES = [
+  { id: 1, top: 43, left: 13, width: 8, height: 8 },  // Left vertical pipe
+  { id: 2, top: 23, left: 57, width: 8, height: 8 },  // Right pipe in mountains
 ]
 
 // ============================================
 // CHARACTER DATA
 // ============================================
 const CHARACTERS = [
-  { id: 1, name: "Alex", image: "/characters/character1.PNG" },
-  { id: 2, name: "Sam", image: "/characters/character2.PNG" },
-  { id: 3, name: "Jordan", image: "/characters/character3.PNG" },
-  { id: 4, name: "Taylor", image: "/characters/character4.PNG" },
-  { id: 5, name: "Casey", image: "/characters/character5.PNG" },
+  { id: 1, name: "Christina", image: "/characters/character1.PNG" },
+  { id: 2, name: "Harriet", image: "/characters/character2.PNG" },
+  { id: 3, name: "Eloise", image: "/characters/character3.PNG" },
+  { id: 4, name: "Stephen", image: "/characters/character4.PNG" },
+  { id: 5, name: "Odie", image: "/characters/character5.PNG" },
 ]
 
 // ============================================
@@ -133,11 +139,11 @@ function TitleScreen({
       />
 
       {/* Main Content Container */}
-      <div className="relative z-10 w-full h-full flex flex-col items-center justify-end px-4 pb-24 md:pb-32">
+      <div className="relative z-10 w-full h-full flex flex-col items-center justify-end px-4 pb-8 md:pb-12">
         {/* Press Start Button */}
         <motion.button
           onClick={onStart}
-          className="text-base md:text-xl lg:text-2xl text-white px-10 py-5 md:px-12 md:py-6 border-4 md:border-6 border-white bg-black/80 hover:bg-red-600 transition-colors cursor-pointer select-none font-bold"
+          className="text-base md:text-xl lg:text-2xl text-white px-10 py-2 md:px-12 md:py-3 border-4 md:border-6 border-white bg-black/80 hover:bg-red-600 transition-colors cursor-pointer select-none font-bold"
           style={{ opacity: showPress ? 1 : 0.3 }}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
@@ -263,7 +269,7 @@ function CharacterSelect({ onSelect }: { onSelect: (character: (typeof CHARACTER
           transition={{ duration: 1, repeat: Number.POSITIVE_INFINITY }}
           className="text-[10px] md:text-sm text-white font-bold drop-shadow-[2px_2px_0px_#000]"
         >
-          USE ← → KEYS OR CLICK • PRESS ENTER TO SELECT
+          USE ← → KEYS THEN PRESS ENTER OR CLICK CHARACTER TO SELECT
         </motion.p>
       </div>
     </div>
@@ -471,6 +477,105 @@ function MediaModal({
 }
 
 // ============================================
+// WARP ZONE MODAL COMPONENT
+// ============================================
+function WarpZoneModal({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose()
+      }
+    }
+    window.addEventListener("keydown", handleKeyPress)
+    return () => window.removeEventListener("keydown", handleKeyPress)
+  }, [onClose])
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/95"
+      onClick={onClose}
+    >
+      <motion.div
+        initial={{ scale: 0.8, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        exit={{ scale: 0.8, opacity: 0 }}
+        transition={{ type: "spring", duration: 0.5 }}
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-2xl bg-black border-6 border-white p-4 md:p-6 mx-auto"
+        style={{
+          boxShadow: "0 0 0 4px #444, 0 0 0 8px #222, 0 20px 40px rgba(0,0,0,0.8)",
+        }}
+      >
+        {/* Holiday Background */}
+        <div className="relative aspect-video bg-black border-4 border-white/30 mb-4 overflow-hidden">
+          <img
+            src="/locations/Warp Zone/Holiday.PNG"
+            alt="Happy Holidays"
+            className="w-full h-full object-contain bg-black"
+          />
+          
+          {/* Twinkle overlay effect */}
+          <div className="absolute inset-0 pointer-events-none">
+            {[...Array(8)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-2 h-2 bg-yellow-400 rounded-full"
+                style={{
+                  top: `${Math.random() * 100}%`,
+                  left: `${Math.random() * 100}%`,
+                }}
+                animate={{
+                  opacity: [0, 1, 0],
+                  scale: [0.5, 1, 0.5],
+                }}
+                transition={{
+                  duration: 2 + Math.random() * 2,
+                  repeat: Number.POSITIVE_INFINITY,
+                  delay: Math.random() * 2,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Message */}
+        <div className="text-center mb-4">
+          <motion.h2
+            className="text-xl md:text-2xl text-yellow-400 font-bold mb-2 drop-shadow-[3px_3px_0px_#000]"
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+          >
+            🎄 WARP ZONE 🎄
+          </motion.h2>
+          <p className="text-sm md:text-base text-white font-bold drop-shadow-[2px_2px_0px_#000]">
+            Thanks for joining our adventure. Happy Holidays!
+          </p>
+        </div>
+
+        {/* Back Button */}
+        <motion.button
+          onClick={onClose}
+          className="w-full text-xs md:text-sm text-white py-2 md:py-3 border-4 border-red-500 bg-red-600 hover:bg-red-500 transition-colors font-bold"
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+        >
+          ← BACK TO MAP (ESC)
+        </motion.button>
+
+        {/* Decorative Corners */}
+        <div className="absolute top-0 left-0 w-6 h-6 border-t-4 border-l-4 border-yellow-400" />
+        <div className="absolute top-0 right-0 w-6 h-6 border-t-4 border-r-4 border-yellow-400" />
+        <div className="absolute bottom-0 left-0 w-6 h-6 border-b-4 border-l-4 border-yellow-400" />
+        <div className="absolute bottom-0 right-0 w-6 h-6 border-b-4 border-r-4 border-yellow-400" />
+      </motion.div>
+    </motion.div>
+  )
+}
+
+// ============================================
 // MAP SCREEN COMPONENT
 // ============================================
 function MapScreen({
@@ -484,11 +589,38 @@ function MapScreen({
   toggleMute: () => void
   mapAudio: HTMLAudioElement | null
 }) {
-  const [playerPosition, setPlayerPosition] = useState({ top: 81, left: 8 }) // Start at Anchorage
+  const [playerPosition, setPlayerPosition] = useState({ top: 23, left: 15 }) // Start at Anchorage
   const [isMoving, setIsMoving] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState<(typeof LOCATIONS)[0] | null>(null)
   const [visitedLocations, setVisitedLocations] = useState<number[]>([1])
   const [isLoading, setIsLoading] = useState(false)
+  const [showWarpZone, setShowWarpZone] = useState(false)
+  const [warpZoneVisited, setWarpZoneVisited] = useState(false)
+  const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 })
+  const [showCursor, setShowCursor] = useState(false)
+  
+  const totalLocations = LOCATIONS.length + 1 // 9 locations + 1 warp zone = 10
+  const visitedCount = visitedLocations.length + (warpZoneVisited ? 1 : 0)
+
+  // Track mouse position for custom cursor (desktop only)
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setCursorPos({ x: e.clientX, y: e.clientY })
+      setShowCursor(true)
+    }
+
+    const handleMouseLeave = () => {
+      setShowCursor(false)
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseleave', handleMouseLeave)
+
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseleave', handleMouseLeave)
+    }
+  }, [])
 
   const handleLocationClick = useCallback(
     (location: (typeof LOCATIONS)[0]) => {
@@ -514,7 +646,26 @@ function MapScreen({
   )
 
   return (
-    <div className="relative w-full h-screen bg-black overflow-hidden">
+    <div className="relative w-full h-screen bg-black overflow-hidden" style={{ cursor: 'none' }}>
+      {/* Custom Cursor - Desktop only */}
+      {showCursor && (
+        <div 
+          className="fixed pointer-events-none z-[100] hidden md:block"
+          style={{
+            left: `${cursorPos.x}px`,
+            top: `${cursorPos.y}px`,
+            transform: 'translate(-50%, -50%)',
+          }}
+        >
+          <img
+            src={`/map/curser character${character.id}.PNG`}
+            alt="Cursor"
+            className="w-8 h-12 object-contain"
+            style={{ imageRendering: 'pixelated' }}
+          />
+        </div>
+      )}
+
       {/* Map Background - stretched to fill screen */}
       <div className="absolute inset-0 w-full h-full">
         <img 
@@ -530,12 +681,12 @@ function MapScreen({
       >
 
         {/* Ambient Animals */}
-        {/* Whale */}
+        {/* Orca - Deep water at the bottom */}
         <motion.img
-          src="/map/whale.PNG"
-          alt="Whale"
-          className="absolute w-16 md:w-24 lg:w-32 h-auto z-10 object-contain"
-          style={{ top: "50%", left: "45%" }}
+          src="/map/orca.png"
+          alt="Orca"
+          className="absolute w-12 sm:w-16 md:w-24 lg:w-32 h-auto z-10 object-contain"
+          style={{ top: "75%", left: "40%" }}
           animate={{
             y: [0, -10, 0],
             rotate: [0, 5, 0, -5, 0],
@@ -543,16 +694,44 @@ function MapScreen({
           transition={{ duration: 3, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
         />
 
-        {/* Moose */}
+        {/* Moose - Grassy area top-right */}
         <motion.img
           src="/map/moose.PNG"
           alt="Moose"
-          className="absolute w-12 md:w-20 lg:w-24 h-auto z-10 object-contain"
-          style={{ top: "18%", left: "70%" }}
+          className="absolute w-8 sm:w-12 md:w-20 lg:w-24 h-auto z-10 object-contain"
+          style={{ top: "20%", left: "72%" }}
           animate={{
             x: [0, 10, 0, -10, 0],
           }}
           transition={{ duration: 4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+        />
+
+        {/* Bird (Jay) - Middle green area */}
+        <motion.img
+          src="/map/jay.png"
+          alt="Bird"
+          className="absolute w-6 sm:w-8 md:w-12 lg:w-16 h-auto z-10 object-contain"
+          style={{ top: "38%", left: "42%" }}
+          animate={{
+            y: [0, -20, -15, -20, 0],
+            x: [0, 3, 5, 3, 0],
+          }}
+          transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
+        />
+
+        {/* Ferry Boat - Animates along yellow line from coastline to boat icon */}
+        <motion.img
+          src="/map/boat.png"
+          alt="Ferry"
+          className="absolute w-8 sm:w-12 md:w-16 lg:w-20 h-auto z-10 object-contain"
+          initial={{ top: "43%", left: "24%" }}
+          animate={{ top: "65%", left: "49%" }}
+          transition={{ 
+            duration: 6, 
+            repeat: Number.POSITIVE_INFINITY, 
+            repeatType: "reverse", 
+            ease: "linear" 
+          }}
         />
 
         {/* Location Pins */}
@@ -608,6 +787,29 @@ function MapScreen({
           </motion.button>
         ))}
 
+        {/* Warp Pipes (Invisible Clickable Areas) */}
+        {WARP_PIPES.map((pipe) => (
+          <motion.button
+            key={pipe.id}
+            onClick={() => {
+              setShowWarpZone(true)
+              setWarpZoneVisited(true)
+            }}
+            className="absolute z-20 cursor-pointer"
+            style={{ 
+              top: `${pipe.top}%`, 
+              left: `${pipe.left}%`,
+              width: `${pipe.width}%`,
+              height: `${pipe.height}%`,
+            }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            {/* Invisible clickable area */}
+            <div className="w-full h-full bg-transparent hover:bg-green-500/10 transition-all" />
+          </motion.button>
+        ))}
+
         {/* Player Character */}
         <motion.div
           className="absolute z-30 transform -translate-x-1/2 -translate-y-full"
@@ -646,41 +848,81 @@ function MapScreen({
         </motion.div>
 
         {/* UI Overlay - Top Bar */}
-        <div className="absolute top-4 left-4 right-4 flex justify-between items-start z-40 gap-4">
-          {/* Player Info */}
-          <div className="bg-black/90 border-4 border-white px-4 py-3 shadow-lg">
-            <p className="text-[9px] md:text-[11px] text-yellow-400 font-bold mb-1">
-              ▶ PLAYER: {character.name}
-            </p>
-            <p className="text-[9px] md:text-[11px] text-white font-bold">
-              📍 STOPS: {visitedLocations.length}/{LOCATIONS.length}
-            </p>
-            {/* Progress Bar */}
-            <div className="mt-2 w-full bg-gray-700 border-2 border-white/50 h-2">
-              <div 
-                className="h-full bg-gradient-to-r from-green-500 to-yellow-400 transition-all duration-500"
-                style={{ width: `${(visitedLocations.length / LOCATIONS.length) * 100}%` }}
-              />
+        <div className="absolute top-4 right-4 z-40 flex flex-col gap-3 items-end">
+          {/* Player Info Card */}
+          <div className="bg-gradient-to-br from-black via-gray-900 to-black border-3 sm:border-4 border-yellow-400 px-3 sm:px-5 py-2 sm:py-3 shadow-2xl"
+            style={{
+              boxShadow: "0 0 0 2px #000, 0 0 20px rgba(250, 204, 21, 0.3)",
+            }}
+          >
+            <div className="flex items-center gap-2 sm:gap-3 mb-1.5 sm:mb-2">
+              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-yellow-400 border-2 border-white flex items-center justify-center">
+                <span className="text-black text-[10px] sm:text-xs font-bold">{character.name[0]}</span>
+              </div>
+              <div>
+                <p className="text-[8px] sm:text-[10px] md:text-xs text-yellow-400 font-bold leading-tight">
+                  PLAYER
+                </p>
+                <p className="text-[10px] sm:text-xs md:text-sm text-white font-bold leading-tight">
+                  {character.name}
+                </p>
+              </div>
+            </div>
+            
+            <div className="border-t-2 border-yellow-400/30 pt-1.5 sm:pt-2 mt-1.5 sm:mt-2">
+              <div className="flex items-center justify-between mb-1">
+                <p className="text-[8px] sm:text-[9px] md:text-[10px] text-white/80 font-bold">
+                  LOCATIONS
+                </p>
+                <p className="text-[10px] sm:text-xs md:text-sm text-yellow-400 font-bold">
+                  {visitedCount}/{totalLocations}
+                </p>
+              </div>
+              {/* Progress Bar */}
+              <div className="w-full bg-gray-800 border-2 border-yellow-400/50 h-2 sm:h-2.5 relative overflow-hidden">
+                <motion.div 
+                  className="h-full bg-gradient-to-r from-green-400 via-yellow-400 to-green-400"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(visitedCount / totalLocations) * 100}%` }}
+                  transition={{ duration: 0.5 }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse" />
+              </div>
             </div>
           </div>
 
           {/* Mute Button */}
           <button
             onClick={toggleMute}
-            className="bg-black/90 border-4 border-white p-3 text-white hover:bg-red-600 transition-colors shadow-lg"
+            className="bg-black/90 border-3 sm:border-4 border-yellow-400 p-2 sm:p-3 text-yellow-400 hover:bg-yellow-400 hover:text-black transition-all shadow-lg"
+            style={{
+              boxShadow: "0 0 0 2px #000, 0 0 15px rgba(250, 204, 21, 0.2)",
+            }}
           >
-            {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+            {isMuted ? <VolumeX size={16} className="sm:w-5 sm:h-5" /> : <Volume2 size={16} className="sm:w-5 sm:h-5" />}
           </button>
+        </div>
+
+        {/* Back to Characters Button - Bottom Left */}
+        <div className="absolute bottom-2 sm:bottom-4 left-2 sm:left-4 z-40">
+          <motion.button
+            onClick={() => window.location.reload()}
+            className="bg-black/90 border-2 sm:border-4 border-white px-2 sm:px-4 py-1 sm:py-2 text-white hover:bg-white hover:text-black transition-all shadow-lg text-[8px] sm:text-[9px] md:text-xs font-bold"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            ← BACK
+          </motion.button>
         </div>
 
         {/* Instructions */}
         <motion.div 
-          className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/90 border-4 border-white px-6 py-3 z-40 shadow-lg"
+          className="absolute bottom-2 sm:bottom-4 left-1/2 -translate-x-1/2 bg-black/90 border-2 sm:border-4 border-white px-3 sm:px-6 py-1.5 sm:py-3 z-40 shadow-lg"
           animate={{ opacity: [0.7, 1, 0.7] }}
           transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
         >
-          <p className="text-[9px] md:text-[11px] text-white text-center font-bold">
-            🎯 CLICK A LOCATION TO TRAVEL • USE ← → KEYS
+          <p className="text-[8px] sm:text-[9px] md:text-[11px] text-white text-center font-bold">
+            🎯 CLICK A LOCATION TO TRAVEL
           </p>
         </motion.div>
 
@@ -727,6 +969,13 @@ function MapScreen({
             mapAudio={mapAudio}
             isMuted={isMuted}
           />
+        )}
+      </AnimatePresence>
+
+      {/* Warp Zone Modal */}
+      <AnimatePresence>
+        {showWarpZone && (
+          <WarpZoneModal onClose={() => setShowWarpZone(false)} />
         )}
       </AnimatePresence>
     </div>
@@ -812,6 +1061,25 @@ export default function HolidayCardApp() {
 
   return (
     <div className="relative w-full min-h-screen bg-black overflow-hidden">
+      {/* Rotation Prompt for Portrait Mode on Mobile */}
+      <div className="fixed inset-0 z-[200] bg-black flex items-center justify-center p-8 portrait:flex landscape:hidden md:hidden">
+        <div className="text-center">
+          <motion.div
+            animate={{ rotate: [0, -90, -90, -90] }}
+            transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
+            className="text-6xl mb-6"
+          >
+            📱
+          </motion.div>
+          <h2 className="text-xl md:text-2xl text-white font-bold mb-4 drop-shadow-[3px_3px_0px_#000]">
+            PLEASE ROTATE YOUR DEVICE
+          </h2>
+          <p className="text-sm text-white/80 drop-shadow-[2px_2px_0px_#000]">
+            This game is best played in landscape mode
+          </p>
+        </div>
+      </div>
+
       {/* Screen Transition Flash */}
       <AnimatePresence>
         {isTransitioning && (
