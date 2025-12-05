@@ -40,7 +40,7 @@ const LOCATIONS = [
     name: "Whittier",
     top: 39,  // Node to the right of PV
     left: 24,
-    photos: ["/locations/Whittier/W0.mp4", "/locations/Whittier/W1.jpg", "/locations/Whittier/W2.jpg", "/locations/Whittier/W3.jpg", "/locations/Whittier/W4.jpg"],
+    photos: ["/locations/Whittier/W0.mp4", "/locations/Whittier/W1.jpg", "/locations/Whittier/W2.jpg", "/locations/Whittier/W3.jpg", "/locations/Whittier/W4.jpg", "/locations/Whittier/W5.jpg"],
     description: "Tunnel town with dramatic fjords and harbor.",
   },
   {
@@ -80,7 +80,7 @@ const LOCATIONS = [
     name: "Valdez",
     top: 66,  // Final node in bottom-right green area
     left: 57,
-    photos: ["/locations/Valdez/V0.mp4", "/locations/Valdez/V1.jpg", "/locations/Valdez/V2.jpg", "/locations/Valdez/V3.jpg", "/locations/Valdez/V5.jpg"],
+    photos: ["/locations/Valdez/V0.mp4", "/locations/Valdez/V1.jpg", "/locations/Valdez/V2.jpg", "/locations/Valdez/V3.jpg", "/locations/Valdez/V4.jpg", "/locations/Valdez/V5.jpg"],
     description: "250 million pink salmon return annually to the hatchery.",
   },
 ]
@@ -664,8 +664,14 @@ function MediaModal({
 // ============================================
 // WARP ZONE MODAL COMPONENT
 // ============================================
-function WarpZoneModal({ onClose }: { onClose: () => void }) {
+function WarpZoneModal({ onClose, mapAudio, isMuted }: { onClose: () => void, mapAudio: HTMLAudioElement | null, isMuted: boolean }) {
   const [isMobile, setIsMobile] = useState(false)
+  const [warpAudio] = useState(() => {
+    const audio = new Audio("/audio/uponthe.ogg")
+    audio.loop = true
+    audio.volume = 0.5
+    return audio
+  })
 
   // Mobile detection
   useEffect(() => {
@@ -678,6 +684,36 @@ function WarpZoneModal({ onClose }: { onClose: () => void }) {
     window.addEventListener('resize', checkMobile)
     return () => window.removeEventListener('resize', checkMobile)
   }, [])
+
+  // Pause map music and play warp zone music
+  useEffect(() => {
+    if (mapAudio) {
+      mapAudio.pause()
+    }
+    
+    if (!isMuted) {
+      warpAudio.play().catch(() => console.log("Warp audio blocked"))
+    }
+    
+    return () => {
+      warpAudio.pause()
+      warpAudio.currentTime = 0
+      
+      // Resume map music when closing
+      if (mapAudio && !isMuted) {
+        mapAudio.play().catch(() => {})
+      }
+    }
+  }, [mapAudio, warpAudio, isMuted])
+
+  // Handle mute changes
+  useEffect(() => {
+    if (isMuted) {
+      warpAudio.pause()
+    } else {
+      warpAudio.play().catch(() => {})
+    }
+  }, [isMuted, warpAudio])
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
@@ -1329,7 +1365,11 @@ function MapScreen({
       {/* Warp Zone Modal */}
       <AnimatePresence>
         {showWarpZone && (
-          <WarpZoneModal onClose={() => setShowWarpZone(false)} />
+          <WarpZoneModal 
+            onClose={() => setShowWarpZone(false)} 
+            mapAudio={mapAudio}
+            isMuted={isMuted}
+          />
         )}
       </AnimatePresence>
       </div>
