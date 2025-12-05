@@ -217,11 +217,6 @@ function TitleScreen({
         >
           {isMuted ? <VolumeX size={24} /> : <Volume2 size={24} />}
         </button>
-        
-        {/* Debug indicator - remove later */}
-        <div className="absolute top-4 left-4 z-20 p-2 bg-red-500 text-white text-xs font-bold">
-          {isMobile ? 'MOBILE' : 'DESKTOP'}
-        </div>
       </div>
     </div>
   )
