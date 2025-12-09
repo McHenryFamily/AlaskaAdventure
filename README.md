@@ -123,7 +123,3 @@ nes-game/
 ## 📝 License
 
 MIT
-
----
-
-**Made by [yasshz](https://yasshz.vercel.app)** 🎮
