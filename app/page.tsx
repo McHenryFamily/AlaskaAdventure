@@ -205,9 +205,9 @@ function TitleScreen({
           >
             <div
               className="text-white font-bold drop-shadow-[3px_3px_0px_#000]"
-              style={{ fontSize: isMobile ? "14px" : "22px" }}
+              style={{ fontSize: isMobile ? "18px" : "32px" }}
             >
-              ▶ LET&apos;S GO!
+              LET&apos;S GO!
             </div>
           </motion.div>
         )}
