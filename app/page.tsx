@@ -848,7 +848,7 @@ function WarpZoneModal({ onClose, mapAudio, isMuted }: { onClose: () => void, ma
             animate={{ scale: [1, 1.05, 1] }}
             transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY }}
           >
-            🎄 WARP ZONE 🎄
+            🕎🎄 WARP ZONE 🎄🕎
           </motion.h2>
           <p 
             className="md:text-base text-white font-bold drop-shadow-[2px_2px_0px_#000]"
