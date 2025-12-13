@@ -129,11 +129,11 @@ function TitleScreen({
     onStart()
   }
 
-  // ✅ NEW: Auto-start after 15 seconds
+  // ✅ NEW: Auto-start after 25 seconds
   useEffect(() => {
     const timer = setTimeout(() => {
       startOnce()
-    }, 15000)
+    }, 25000)
 
     return () => clearTimeout(timer)
   }, []) // ✅ NEW: MUST be [] so timer doesn't reset every blink
