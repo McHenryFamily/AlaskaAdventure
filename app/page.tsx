@@ -122,6 +122,23 @@ function TitleScreen({
   const [showPress, setShowPress] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
 
+  // ✅ NEW: Start exactly once (works for click + auto-start)
+  const startOnce = () => {
+    if ((window as any).__started) return
+    ;(window as any).__started = true
+    onStart()
+  }
+
+  // ✅ NEW: Auto-start after 15 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      startOnce()
+    }, 15000)
+
+    return () => clearTimeout(timer)
+  }, []) // ✅ NEW: MUST be [] so timer doesn't reset every blink
+
+  // existing: blink the button
   useEffect(() => {
     const interval = setInterval(() => {
       setShowPress((prev) => !prev)
@@ -129,29 +146,27 @@ function TitleScreen({
     return () => clearInterval(interval)
   }, [])
 
+  // existing: mobile detection
   useEffect(() => {
     const checkMobile = () => {
-      // Check if it's a touch device (mobile/tablet) regardless of screen width
-      const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0
-      // Also check if screen is small (for portrait mobile)
+      const hasTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0
       const isSmallScreen = window.innerWidth < 768
-      // Consider it mobile if it has touch OR is a small screen
       setIsMobile(hasTouch || isSmallScreen)
     }
     checkMobile()
-    window.addEventListener('resize', checkMobile)
-    return () => window.removeEventListener('resize', checkMobile)
+    window.addEventListener("resize", checkMobile)
+    return () => window.removeEventListener("resize", checkMobile)
   }, [])
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-black flex items-center justify-center">
       {/* 16:9 Letterbox Container */}
-      <div 
+      <div
         className="relative w-full bg-black md:h-screen"
-        style={{ 
-          aspectRatio: '16 / 9',
-          maxHeight: '100vh',
-          maxWidth: 'calc(100vh * 16 / 9)',
+        style={{
+          aspectRatio: "16 / 9",
+          maxHeight: "100vh",
+          maxWidth: "calc(100vh * 16 / 9)",
         }}
       >
         {/* Background - stretch to fill 16:9 container */}
@@ -159,56 +174,56 @@ function TitleScreen({
           src="/title/title background.png"
           alt="Snowy Alaska landscape"
           className="absolute inset-0 w-full h-full"
-          style={{ objectFit: 'fill' }}
+          style={{ objectFit: "fill" }}
         />
 
         {/* Main Content Container */}
-        <div 
+        <div
           className="relative z-10 w-full h-full flex flex-col items-center justify-end px-4 md:pb-12"
-          style={{ paddingBottom: isMobile ? '32px' : undefined }}
+          style={{ paddingBottom: isMobile ? "32px" : undefined }}
         >
-        {/* Press Start Button */}
-        <motion.button
-          onClick={onStart}
-          className="md:text-xl lg:text-2xl text-white md:px-12 md:py-3 md:border-6 border-white bg-black/80 hover:bg-red-600 transition-colors cursor-pointer select-none font-bold"
-          style={{ 
-            opacity: showPress ? 1 : 0.3,
-            fontSize: isMobile ? '12px' : undefined,
-            padding: isMobile ? '6px 20px' : undefined,
-            borderWidth: isMobile ? '2px' : undefined
-          }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          PRESS START
-        </motion.button>
-      </div>
+          {/* Press Start Button */}
+          <motion.button
+            onClick={startOnce} // ✅ CHANGED: was onStart
+            className="md:text-xl lg:text-2xl text-white md:px-12 md:py-3 md:border-6 border-white bg-black/80 hover:bg-red-600 transition-colors cursor-pointer select-none font-bold"
+            style={{
+              opacity: showPress ? 1 : 0.3,
+              fontSize: isMobile ? "12px" : undefined,
+              padding: isMobile ? "6px 20px" : undefined,
+              borderWidth: isMobile ? "2px" : undefined,
+            }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+          >
+            PRESS START
+          </motion.button>
+        </div>
 
-      {/* Animated Van - behind button */}
-      <motion.div
-        className="absolute md:bottom-40 z-0"
-        style={{ bottom: isMobile ? '96px' : undefined, left: 0 }}
-        initial={{ x: "0px" }}
-        animate={{ x: isMobile ? "calc(100% + 100px)" : "calc(100% + 400px)" }}
-        transition={{
-          duration: 7,
-          repeat: Number.POSITIVE_INFINITY,
-          ease: "linear",
-        }}
-      >
-        <motion.img
-          src="/title/van.PNG"
-          alt="Sprinter Van"
-          className="md:h-36 lg:h-44 w-auto object-contain"
-          style={{ height: isMobile ? '96px' : undefined }}
-          animate={{ y: [0, -3, 0] }}
+        {/* Animated Van - behind button */}
+        <motion.div
+          className="absolute md:bottom-40 z-0"
+          style={{ bottom: isMobile ? "96px" : undefined, left: 0 }}
+          initial={{ x: "0px" }}
+          animate={{ x: isMobile ? "calc(100% + 100px)" : "calc(100% + 400px)" }}
           transition={{
-            duration: 0.4,
+            duration: 7,
             repeat: Number.POSITIVE_INFINITY,
-            ease: "easeInOut",
+            ease: "linear",
           }}
-        />
-      </motion.div>
+        >
+          <motion.img
+            src="/title/van.PNG"
+            alt="Sprinter Van"
+            className="md:h-36 lg:h-44 w-auto object-contain"
+            style={{ height: isMobile ? "96px" : undefined }}
+            animate={{ y: [0, -3, 0] }}
+            transition={{
+              duration: 0.4,
+              repeat: Number.POSITIVE_INFINITY,
+              ease: "easeInOut",
+            }}
+          />
+        </motion.div>
 
         {/* Mute Toggle */}
         <button
