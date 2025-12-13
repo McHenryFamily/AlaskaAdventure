@@ -121,24 +121,37 @@ function TitleScreen({
 }) {
   const [showPress, setShowPress] = useState(true)
   const [isMobile, setIsMobile] = useState(false)
+  const [showLetsGo, setShowLetsGo] = useState(false) // ✅ NEW
 
-  // ✅ NEW: Start exactly once (works for click + auto-start)
+  // Start exactly once (click OR auto)
   const startOnce = () => {
     if ((window as any).__started) return
     ;(window as any).__started = true
+
+    setShowLetsGo(false)
+
     onStart()
   }
 
-  // ✅ NEW: Auto-start after 25 seconds
+  // Auto-start after 25 seconds
   useEffect(() => {
     const timer = setTimeout(() => {
       startOnce()
     }, 25000)
 
     return () => clearTimeout(timer)
-  }, []) // ✅ NEW: MUST be [] so timer doesn't reset every blink
+  }, [])
 
-  // existing: blink the button
+  // ✅ NEW: Show "LET'S GO!" 5 seconds before auto-start
+  useEffect(() => {
+    const warnTimer = setTimeout(() => {
+      setShowLetsGo(true)
+    }, 20000)
+
+    return () => clearTimeout(warnTimer)
+  }, [])
+
+  // Blink PRESS START
   useEffect(() => {
     const interval = setInterval(() => {
       setShowPress((prev) => !prev)
@@ -146,7 +159,7 @@ function TitleScreen({
     return () => clearInterval(interval)
   }, [])
 
-  // existing: mobile detection
+  // Mobile detection
   useEffect(() => {
     const checkMobile = () => {
       const hasTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0
@@ -169,13 +182,35 @@ function TitleScreen({
           maxWidth: "calc(100vh * 16 / 9)",
         }}
       >
-        {/* Background - stretch to fill 16:9 container */}
+        {/* Background */}
         <img
           src="/title/title background.png"
           alt="Snowy Alaska landscape"
           className="absolute inset-0 w-full h-full"
           style={{ objectFit: "fill" }}
         />
+
+        {/* ✅ NEW: Auto-advance cue — centered ABOVE the van */}
+        {showLetsGo && (
+          <motion.div
+            className="absolute left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+            style={{
+              bottom: isMobile
+                ? "calc(96px + 96px + 24px)"     // mobile: van bottom + van height + padding
+                : "calc(10rem + 9rem + 1.5rem)", // desktop: bottom-40 + md:h-36 + padding
+            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0.4, 1, 0.4] }}
+            transition={{ duration: 0.8, repeat: Number.POSITIVE_INFINITY }}
+          >
+            <div
+              className="text-white font-bold drop-shadow-[3px_3px_0px_#000]"
+              style={{ fontSize: isMobile ? "14px" : "22px" }}
+            >
+              ▶ LET&apos;S GO!
+            </div>
+          </motion.div>
+        )}
 
         {/* Main Content Container */}
         <div
@@ -184,7 +219,7 @@ function TitleScreen({
         >
           {/* Press Start Button */}
           <motion.button
-            onClick={startOnce} // ✅ CHANGED: was onStart
+            onClick={startOnce}
             className="md:text-xl lg:text-2xl text-white md:px-12 md:py-3 md:border-6 border-white bg-black/80 hover:bg-red-600 transition-colors cursor-pointer select-none font-bold"
             style={{
               opacity: showPress ? 1 : 0.3,
@@ -199,7 +234,7 @@ function TitleScreen({
           </motion.button>
         </div>
 
-        {/* Animated Van - behind button */}
+        {/* Animated Van */}
         <motion.div
           className="absolute md:bottom-40 z-0"
           style={{ bottom: isMobile ? "96px" : undefined, left: 0 }}
